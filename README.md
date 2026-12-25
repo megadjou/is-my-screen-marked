@@ -34,7 +34,9 @@ On a work computer, check the rules first. The company may see which pages you o
 
 In Chromium, at four screen scales: names at 1% and 0.4% strength, 400 single pixels changed by one step, night mode, a mouse pointer, two monitors, a phone-size screen, random noise, squeezed JPGs and wrong pictures. All of these marks were made by the tests.
 
-**Not tested yet:** any real screen-marking product, Windows, Safari, Firefox, or a real remote desktop. If you can test one, please open an issue. Don't attach a screenshot that contains your own mark.
+The drawing code of one real Windows program, [screen-watermark](https://github.com/yuyinw/screen-watermark), was also mixed into a picture of the test card at its own strength. The page found all three of its modes. The program itself was not run on Windows.
+
+**Not tested yet:** any commercial product, a real Windows desktop, Safari, Firefox, or a real remote desktop. If you can test one, please open an issue. Don't attach a screenshot that contains your own mark.
 
 ```
 pip install playwright numpy pillow && playwright install chromium
