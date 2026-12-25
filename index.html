@@ -165,7 +165,7 @@ if(/iPhone|iPad|Android/.test(ua))how.textContent='Take a screenshot with the bu
 else if(/Mac/.test(ua))how.replaceChildren('Press ',key('⌘ Shift 3'),' to take a screenshot of the whole screen. It lands on your desktop.');
 else if(/Windows/.test(ua))how.replaceChildren('Press ',key('PrtScn'),' to copy the whole screen. If Windows opens a cutting tool, choose the full screen.');
 
-function drawCard(){const r=devicePixelRatio,w=Math.round(innerWidth*r),h=Math.round(innerHeight*r),c=$('#card canvas');c.width=w;c.height=h;c.style.width=w/r+'px';c.style.height=h/r+'px';c.getContext('2d').putImageData(paint(w,h),0,0);card={w,h}}
+function drawCard(){const r=devicePixelRatio,w=Math.round(innerWidth*r),h=Math.round(innerHeight*r),c=$('#card canvas');c.width=w;c.height=h;c.style.width=w/r+'px';c.style.height=h/r+'px';c.getContext('2d').putImageData(paint(w,h),0,0);card={w,h,full:!!document.fullscreenElement}}
 const cardUp=()=>$('#card').style.display==='block';
 async function showCard(){try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch{}await new Promise(r=>setTimeout(r,350));$('#card').style.display='block';drawCard()}
 function hideCard(){$('#card').style.display='none';if(document.fullscreenElement)document.exitFullscreen()}
@@ -183,7 +183,7 @@ function show(r){state.last=r;const pic=el('div');pic.id='pic';
   if(r.kind==='small')return say('That isn\u2019t the whole screen',`The picture is ${r.W} by ${r.H} pixels, but the test card was ${r.w} by ${r.h}. Take the whole screen and use the original file, not a smaller copy.`);
   if(r.kind==='notcard')return say('I can\u2019t find the test card in that picture','Take the screenshot while the coloured squares are showing. Then drop the original file here, not a resized or edited copy.');
   if(r.kind==='lossy')return say('This picture was squeezed, so I can\u2019t tell','The fine detail is gone. Use the original PNG, not a JPG or a copy sent through a chat app.','If you\u2019re inside a remote desktop, the screen itself arrives squeezed. This version can\u2019t check that yet.');
-  if(r.kind==='clean'){first=null;return say('Nothing is drawn over this page',`All ${fmt(r.w*r.h)} pixels are the colour they should be.`,'That\u2019s good news about this page at this moment. It isn\u2019t proof that you aren\u2019t marked somewhere else. See \u201cWhat the answer means\u201d below.')}
+  if(r.kind==='clean'){first=null;return say('Nothing is drawn over this page',`All ${fmt(r.w*r.h)} pixels are the colour they should be. The test card was ${r.w} by ${r.h}${card.full?', full screen.':'. It didn\u2019t fill the screen, so only the browser window was checked.'}`,'That\u2019s good news about this page at this moment. It isn\u2019t proof that you aren\u2019t marked somewhere else. See \u201cWhat the answer means\u201d below.')}
   pic.append(figure(reveal(r),'What is drawn on top of your screen.'));
   if(r.kind==='local'){return say('Something small is on top',`Only one part of the screen is different (${pct(r.share)} of it). That\u2019s usually a mouse pointer, a notification or a toolbar, not a mark.`,pic,'Close it and try again.',again('Try again'))}
   if(first&&first!==r){const c=repeats(first,r);state.repeat=c;if(c!=null&&c<.3){first=null;return say('Probably just noise','The two screenshots don\u2019t match, so the pattern changes each time. A mark that names you would stay the same. Some computers add random dots to smooth out colours.',pic)}
