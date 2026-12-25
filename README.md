@@ -36,7 +36,7 @@ In Chromium, at four screen scales: names at 1% and 0.4% strength, 400 single pi
 
 The drawing code of one real Windows program, [screen-watermark](https://github.com/yuyinw/screen-watermark), was also mixed into a picture of the test card at its own strength. The page found all three of its modes. The program itself was not run on Windows.
 
-A real full-screen screenshot on one Mac came back clean, as it should.
+Real screenshots on a Mac: a clean screen came back clean, and a name drawn over the screen at 1% strength by `test/mark-my-mac.js` was found and readable.
 
 **Not tested yet:** any commercial product, a real Windows desktop, Safari, Firefox, or a real remote desktop. If you can test one, please open an issue. Don't attach a screenshot that contains your own mark.
 
