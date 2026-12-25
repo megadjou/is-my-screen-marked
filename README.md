@@ -2,17 +2,19 @@
 
 Some companies hide your name on your screen in ink you can't see, so a screenshot leads back to you. This page turns the light on.
 
+**[Try it in your browser](https://megadjou.github.io/is-my-screen-marked/)**
+
 ![Two test cards, one with a hidden name and one with a hidden code, and what the page found on each.](docs/demo.png)
 
 *The marks in this picture are our own, made by the page's demo. Some marks are a name, others are a code that only looks like a pattern.*
 
 ## Use it
 
-1. Open `index.html` and show the test card.
+1. Open [the page](https://megadjou.github.io/is-my-screen-marked/) and show the test card.
 2. Take a screenshot of the whole screen.
 3. Paste it back into the page.
 
-It's one file. Nothing is uploaded: the page's own security rule blocks every connection. Save it and it works with the internet off.
+It's one file. Nothing is uploaded: the page's own security rule blocks every connection. Save `index.html` and it works with the internet off.
 
 ## How it works
 
