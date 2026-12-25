@@ -48,7 +48,7 @@ kbd{font:700 .86em/1 inherit;padding:3px 7px;border-radius:4px;background:#fff;b
 #file:focus-visible+#drop{outline:3px solid var(--uv);outline-offset:3px}
 #result{scroll-margin-top:20px}#result h2{margin-top:44px}
 #pic canvas{display:block;width:100%;height:auto;background:var(--night)}
-#pic figure{margin:22px 0}figcaption{font-size:15px;color:var(--soft);margin-top:8px}
+#pic figure{margin:14px 0}h3{font-size:22px;letter-spacing:-.02em;margin:26px 0 0}figcaption{font-size:15px;color:var(--soft);margin-top:8px}
 .warn{border-left:6px solid var(--uv);padding-left:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px}
@@ -103,7 +103,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line)}a{color:var(--uv)}
 <section>
   <h2>How it works</h2>
   <p>The test card uses eight colours, thousands of times each. Your screen may change a colour: night mode makes white look orange. But it changes every white the same way. If one white is different from the other whites, something was drawn on top of it.</p>
-  <p>It only finds marks. It doesn't read whose they are, and it doesn't remove them.</p>
+  <p>It only finds marks. It doesn't decode whose they are, and it doesn't remove them.</p>
   <p>People have found these before: World of Warcraft players in 2012, and staff at the company behind WordPress.com in 2025.</p>
 </section>
 <footer class="small">Free and open source, MIT licence. This page is one file. Save it and it works with the internet off.</footer>
@@ -179,16 +179,15 @@ function say(title,...body){const R=$('#result');R.replaceChildren(el('h2',title
 function figure(c,t){const f=el('figure');c.setAttribute('role','img');c.setAttribute('aria-label',t);f.append(c,el('figcaption',t));return f}
 function again(label){const b=el('button',label);b.onclick=()=>showCard();return b}
 const pct=x=>x>=.01?Math.round(x*100)+'%':x>=.0001?(x*100).toFixed(2)+'%':'less than 0.01%';
-function show(r,demo){state.last=r;const pic=el('div');pic.id='pic';
+function show(r){state.last=r;const pic=el('div');pic.id='pic';
   if(r.kind==='small')return say('That isn\u2019t the whole screen',`The picture is ${r.W} by ${r.H} pixels, but the test card was ${r.w} by ${r.h}. Take the whole screen and use the original file, not a smaller copy.`);
   if(r.kind==='notcard')return say('I can\u2019t find the test card in that picture','Take the screenshot while the coloured squares are showing. Then drop the original file here, not a resized or edited copy.');
   if(r.kind==='lossy')return say('This picture was squeezed, so I can\u2019t tell','The fine detail is gone. Use the original PNG, not a JPG or a copy sent through a chat app.','If you\u2019re inside a remote desktop, the screen itself arrives squeezed. This version can\u2019t check that yet.');
   if(r.kind==='clean'){first=null;return say('Nothing is drawn over this page',`All ${fmt(r.w*r.h)} pixels are the colour they should be.`,'That\u2019s good news about this page at this moment. It isn\u2019t proof that you aren\u2019t marked somewhere else. See \u201cWhat the answer means\u201d below.')}
-  pic.append(figure(reveal(r),demo?'What was hidden on top.':'What is drawn on top of your screen.'));
+  pic.append(figure(reveal(r),'What is drawn on top of your screen.'));
   if(r.kind==='local'){return say('Something small is on top',`Only one part of the screen is different (${pct(r.share)} of it). That\u2019s usually a mouse pointer, a notification or a toolbar, not a mark.`,pic,'Close it and try again.',again('Try again'))}
-  if(demo)return say('There it is',`We hid \u201c${who()}\u201d on a test card at 1% strength. The largest change to any colour was ${r.max} steps out of 255.`,pic,'This mark was ours. Now check your own screen.');
   if(first&&first!==r){const c=repeats(first,r);state.repeat=c;if(c!=null&&c<.3){first=null;return say('Probably just noise','The two screenshots don\u2019t match, so the pattern changes each time. A mark that names you would stay the same. Some computers add random dots to smooth out colours.',pic)}
-    if(c!=null){first=null;return say('Something is there, and it\u2019s the same both times','Two screenshots show the same pattern. Something is drawing it on your screen. This page can\u2019t tell what it is or what it says.',pic,keep())}}
+    if(c!=null){first=null;return say('Something is there, and it\u2019s the same both times','Two screenshots show the same pattern. Something is drawing it on your screen. This page can\u2019t tell what it is. If you can\u2019t read a name in it, it can still be a code.',pic,keep())}}
   first=r;say('Something is drawn over your screen',`${fmt(r.n)} pixels (${pct(r.share)}) aren\u2019t the colour they should be, by at most ${r.max} steps out of 255.`,pic,keep(),'Take a second screenshot to see if the pattern stays the same. Random noise changes. A mark that names you doesn\u2019t.',again('Take a second screenshot'))}
 function keep(){return el('p','Don\u2019t post this picture. If it\u2019s a mark, it may point to you.','warn')}
 
@@ -200,10 +199,17 @@ addEventListener('paste',e=>{const f=[...e.clipboardData.files][0];if(f){e.preve
 addEventListener('dragover',e=>{e.preventDefault();$('#drop').classList.add('over')});addEventListener('dragleave',()=>$('#drop').classList.remove('over'));
 addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('over');read(e.dataTransfer.files[0])});
 
-// the demo hides a name on a card and runs the same check on it
-$('#demo').onclick=()=>{const w=1200,h=700,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.putImageData(paint(w,h),0,0);g.save();g.globalAlpha=.01;g.font='800 46px sans-serif';g.rotate(-.2);
-  for(let y=0;y<h+320;y+=104)for(let x=-200+(y%208?150:0);x<w+200;x+=Math.max(420,g.measureText(who()).width+90))g.fillText(who(),x,y);g.restore();
-  const r=analyse(g.getImageData(0,0,w,h),{w,h});show(r,true);const two=el('div',null,'two'),fig=$('#pic figure');$('#pic').append(two);two.append(figure(c,'What you see: a test card with a name on it.'),fig)};
+// the demo hides a name, then a code, on a test card and runs the same check on both
+function demoCard(kind){const w=1200,h=700,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true}),im=paint(w,h);
+  if(kind==='code'){let s=7;for(const ch of who())s=Math.imul(s,31)+ch.charCodeAt(0)|0;const d=im.data;for(let y=0,j=0;y<h;y++)for(let x=0;x<w;x++,j+=4){const v=hash((x/10|0)%36,(y/10|0)%24,s)<4?-1:1;for(let k=0;k<3;k++)d[j+k]+=v}}
+  g.putImageData(im,0,0);
+  if(kind==='name'){g.save();g.globalAlpha=.01;g.font='800 46px sans-serif';g.rotate(-.2);for(let y=0;y<h+320;y+=104)for(let x=-200+(y%208?150:0);x<w+200;x+=Math.max(420,g.measureText(who()).width+90))g.fillText(who(),x,y);g.restore()}
+  return{c,r:analyse(g.getImageData(0,0,w,h),{w,h})}}
+$('#demo').onclick=()=>{const a=demoCard('name'),b=demoCard('code');state.last=a.r;state.demo=[a.r.kind,b.r.kind];const pic=el('div');pic.id='pic';
+  const row=(t,x,l,r)=>{const d=el('div',null,'two');d.append(figure(x.c,l),figure(reveal(x.r),r));pic.append(el('h3',t),d)};
+  row('A mark you can read',a,'A test card with a name on it, at 1% strength.','What was hidden on top.');
+  row('A mark only a machine can read',b,'The same card with a code on it, one step of colour up or down.','The code is a pattern. It can still point to one person.');
+  say('There it is',`We hid \u201c${who()}\u201d on two test cards, in two ways. Companies use both.`,pic,'These marks were ours. Now check your own screen.')};
 Object.assign(window,{ISMS:{analyse,repeats,paint,plan,state,showCard,drawCard,get card(){return card}}});
 </script>
 </body>

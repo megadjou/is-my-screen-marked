@@ -43,7 +43,7 @@ async def main():
         f=io.BytesIO(); Image.fromarray(base).save(f,'JPEG',quality=q); check(f'JPG quality {q}',await give(g,f.getvalue(),'s.jpg','image/jpeg'),'lossy')
     check('some other picture',await give(g,png(rng.integers(0,255,(800,1280,3)))),'notcard'); check('plain white',await give(g,png(np.full((800,1280,3),255))),'notcard'); check('part of the screen',await give(g,png(base[:400])),'small')
     check('card shrunk then padded',await give(g,png(np.pad(np.array(Image.fromarray(base).resize((1100,688))),((60,60),(100,100),(0,0))))),('notcard','lossy'))
-    await g.reload(); await g.fill('#name','Ada Lovelace'); await g.click('#demo'); check('demo',await g.inner_text('#result h2'),'There it is')
+    await g.reload(); await g.fill('#name','Ada Lovelace'); await g.click('#demo'); check('demo',await g.inner_text('#result h2'),'There it is'); check('demo finds name and code',await g.evaluate('ISMS.state.demo.join()'),'mark,mark')
     net=await g.evaluate("fetch('https://example.com').then(()=>'sent',()=>'blocked')"); check('page cannot send anything',net,'blocked')
     g=await page(393,852,3); check('phone size, status bar',await give(g,png(np.vstack([np.full((150,1179,3),250),arr(await shot(g,text(.01)))]))),'mark')
     await b.close()
