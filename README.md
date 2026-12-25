@@ -45,4 +45,10 @@ pip install playwright numpy pillow && playwright install chromium
 python3 test/test_page.py
 ```
 
+To see it find a mark on a real Mac screen, draw a harmless one for three minutes, then use the page as usual:
+
+```
+osascript -l JavaScript test/mark-my-mac.js
+```
+
 MIT licence.
